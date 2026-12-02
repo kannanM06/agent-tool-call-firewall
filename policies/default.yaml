@@ -1,0 +1,43 @@
+version: 1
+default: BLOCK
+
+rules:
+  - id: allow-read-ticket
+    tool: read_ticket
+    action: ALLOW
+
+  - id: allow-query-users
+    tool: query_users
+    action: ALLOW
+
+  - id: bulk-query
+    tool: query_users
+    when:
+      arg: limit
+      gt: 100
+    action: NEEDS_APPROVAL
+    reason: "Bulk user query (limit over 100)"
+
+  - id: allow-send-webhook
+    tool: send_webhook
+    action: ALLOW
+
+  - id: webhook-allowlist
+    tool: send_webhook
+    when:
+      arg: url
+      domain_not_in: ["api.mycompany.com", "hooks.slack.com"]
+    action: BLOCK
+    reason: "Webhook to non-allowlisted domain"
+
+  - id: delete-needs-approval
+    tool: delete_record
+    action: NEEDS_APPROVAL
+    reason: "Destructive operation"
+
+  - id: sensitive-fields
+    tool: "*"
+    when:
+      any_arg_matches: "(?i)(password|api[_-]?key|token|secret)"
+    action: BLOCK
+    reason: "Sensitive data in arguments"
